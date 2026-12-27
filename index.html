@@ -61,7 +61,7 @@ dialog::backdrop{background:#1b2559a6}
 .body{padding:18px 20px 32px;display:grid;gap:18px}
 .line{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.line b{font-weight:700;line-height:1.25}.num{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
 .rm{border:0;background:none;text-decoration:underline;color:var(--mute);min-height:42px;padding:0 6px}
-label,legend{font-weight:700}form{display:grid;gap:14px}.fld{display:grid;gap:4px}
+label,legend{font-weight:700}form{display:grid;gap:14px}.fld{display:grid;gap:4px}.blp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .fld input,.fld select,.fld textarea{border:2px solid var(--line);border-radius:12px;padding:9px 12px;width:100%;background:#fff;min-height:48px}
 .fld :focus{border-color:var(--navy);outline-offset:0}.hint{font-size:14.5px;color:var(--mute);font-weight:500}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{margin-bottom:4px;padding:0}
@@ -92,7 +92,7 @@ footer{background:var(--navy);color:#fff;padding:26px 0 96px}footer a{color:var(
 <div class="fld"><label for="f-name">Full name</label><input id="f-name" autocomplete="name" maxlength="80"></div>
 <div class="fld"><label for="f-mobile">Mobile number</label><input id="f-mobile" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="09XX XXX XXXX" maxlength="18"></div>
 <div class="fld"><label for="f-area">Delivery area</label><select id="f-area"></select><span class="hint" id="areahint"></span></div>
-<div class="fld" id="addrbox"><label for="f-addr">Address</label><textarea id="f-addr" rows="3" maxlength="300" autocomplete="street-address" placeholder="Block, lot and street in Terraverde"></textarea></div>
+<fieldset id="addrbox"><legend>Address in Terraverde</legend><div class="blp"><div class="fld"><label for="f-block">Block</label><input id="f-block" maxlength="20" autocomplete="off"></div><div class="fld"><label for="f-lot">Lot</label><input id="f-lot" maxlength="20" autocomplete="off"></div><div class="fld"><label for="f-phase">Phase</label><input id="f-phase" maxlength="20" autocomplete="off"></div></div></fieldset>
 <fieldset><legend>Mode of payment</legend><div id="pays" style="display:grid;gap:8px"></div></fieldset>
 <div class="fld"><label for="f-notes">Notes <span class="hint">(optional)</span></label><input id="f-notes" maxlength="300"></div>
 <input class="hp" id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -120,6 +120,7 @@ const peso=n=>'₱'+n.toLocaleString('en-PH',{minimumFractionDigits:n%1?2:0,maxi
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let shop=null,group='All',cart=mem.get('bf-cart',{}),sending=false;
 const item=n=>shop.items.find(i=>i.name===n);
+const ADDR=['block','lot','phase'];
 const newRef=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2,8);
 
 const TINT={black:'#2B2E3D',white:'#F7F7F2',blue:'#4C8DE8',navy:'#27397F',sky:'#8CCBF5',pink:'#FF9DB5',red:'#E5473D',green:'#4FA878',mint:'#A5DFC9',yellow:'#FFD24A',orange:'#FF9A3D',purple:'#9A7BE0',lilac:'#C7B2F2',gray:'#A3A9BA',grey:'#A3A9BA',brown:'#94694A',beige:'#E3CFAE',teal:'#2FA6A6'};
@@ -207,15 +208,17 @@ $('cartbtn').onclick=()=>{say('chg','');say('err','');$('done').hidden=true;$('c
 $('close').onclick=()=>$('cart').close();
 $('cart').addEventListener('click',e=>{if(e.target===$('cart')&&!sending)$('cart').close()});
 $('cart').addEventListener('cancel',e=>{if(sending)e.preventDefault()});
-{const me=mem.get('bf-me',{});$('f-name').value=me.name||'';$('f-mobile').value=me.mobile||'';$('f-addr').value=me.address||''}
+{const me=mem.get('bf-me',{});$('f-name').value=me.name||'';$('f-mobile').value=me.mobile||'';for(const k of ADDR)$('f-'+k).value=me[k]||''}
 
+/* saved in the Orders tab as: Block 1, Lot 2, Phase 3 */
+const addr=()=>ADDR.map(k=>{const l=k[0].toUpperCase()+k.slice(1);return l+' '+$('f-'+k).value.trim().replace(new RegExp('^('+l+'|'+({block:'blk',phase:'ph'}[k]||'lot')+')\\b[.\\s]*','i'),'')}).join(', ');
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(sending)return;
   const v=id=>$(id).value.trim(),{t,ship,a}=money(),pay=document.querySelector('[name=pay]:checked')?.value,mob=v('f-mobile').replace(/[^\d+]/g,'').replace(/^\+?63/,'0');
   const bad=v('f-name').length<2?['f-name','Please enter your full name.']:!/^09\d{9}$/.test(mob)?['f-mobile','Please enter an 11-digit mobile number that starts with 09.']:!a?['f-area','Please choose your delivery area.']
-    :a.name!=='Pick-up'&&v('f-addr').length<10?['f-addr','Please enter your block, lot and street.']:!pay?[null,'Please choose a mode of payment.']:null;
+    :a.name!=='Pick-up'&&ADDR.some(k=>!v('f-'+k))?['f-'+ADDR.find(k=>!v('f-'+k)),'Please enter your block, lot and phase.']:!pay?[null,'Please choose a mode of payment.']:null;
   say('err',bad?.[1]);if(bad){if(bad[0])$(bad[0]).focus();return}
-  const o={name:v('f-name'),mobile:mob,address:a.name==='Pick-up'?'':v('f-addr'),area:a.name,payment:pay,notes:v('f-notes'),website:$('f-web').value,items:Object.keys(cart).map(n=>({name:n,qty:cart[n]})),total:t+ship};
+  const o={name:v('f-name'),mobile:mob,address:a.name==='Pick-up'?'':addr(),area:a.name,payment:pay,notes:v('f-notes'),website:$('f-web').value,items:Object.keys(cart).map(n=>({name:n,qty:cart[n]})),total:t+ship};
   /* one reference per order, kept until the shop answers, so tapping twice never makes two orders */
   const sig=JSON.stringify(o);let last=mem.get('bf-ref',null);if(!last||last.sig!==sig){last={sig,ref:newRef()};mem.set('bf-ref',last)}o.ref=last.ref;
   sending=true;$('go').disabled=true;$('go').textContent='Placing your order…';$('close').disabled=true;
@@ -226,7 +229,7 @@ $('form').addEventListener('submit',async e=>{
   }catch(x){r={ok:false,error:'We could not confirm your order. Check your connection, then tap Place order again. It will not be ordered twice.'}}
   sending=false;$('go').disabled=false;$('go').textContent='Place order';$('close').disabled=false;
   if(!r.ok){say('err',r.error);if(r.changed){mem.set('bf-ref',null);say('chg',r.error);try{await load()}catch(x){}$('chg').scrollIntoView({block:'nearest'})}return}
-  mem.set('bf-ref',null);mem.set('bf-me',{name:o.name,mobile:o.mobile,address:v('f-addr'),area:a.name});
+  mem.set('bf-ref',null);mem.set('bf-me',{name:o.name,mobile:o.mobile,block:v('f-block'),lot:v('f-lot'),phase:v('f-phase'),area:a.name});
   finish(r,o);cart={};mem.set('bf-cart',cart);
   if(API_URL)load().catch(()=>{});else{draw();drawCart()}
 });
