@@ -43,7 +43,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .in h3{font-size:21px;line-height:1.15;font-weight:800}.about{color:var(--mute);font-size:15px;line-height:1.35}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:2px 11px;min-height:40px;font-weight:600;font-size:15px}
-.opt[aria-pressed=true]{border-color:var(--navy);background:var(--sun)}.opt.out{color:#767C99;text-decoration:line-through}
+.opt[aria-pressed=true]{border-color:var(--navy);background:var(--sun)}
 .buy{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px;gap:8px}.buy .btn{padding:8px 14px}
 .price{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}.few{color:var(--red);font-weight:700;font-size:15px}
 .btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:8px 20px;min-height:46px;font-weight:800;white-space:nowrap}
@@ -118,7 +118,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+n.toLocaleString('en-PH',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let shop=null,group='All',pick={},cart=mem.get('bf-cart',{}),sending=false;
+let shop=null,group='All',cart=mem.get('bf-cart',{}),sending=false;
 const item=n=>shop.items.find(i=>i.name===n);
 const newRef=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2,8);
 
@@ -161,13 +161,14 @@ async function load(){
 function draw(){
   const gs=['All',...new Set(shop.items.map(i=>i.group))];if(!gs.includes(group))group='All';
   $('chips').innerHTML=gs.length>2?gs.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${g===group}">${esc(g)}</button>`).join(''):'';
-  const q=$('q').value.trim().toLowerCase(),by=new Map();
-  for(const i of shop.items)if((group==='All'||i.group===group)&&(i.name+' '+i.group).toLowerCase().includes(q))by.set(i.product,[...(by.get(i.product)||[]),i]);
-  $('grid').innerHTML=[...by].map(([p,os])=>{
-    const s=os.find(i=>i.name===pick[p])||os.find(i=>i.stock>0)||os.find(i=>i.coming)||os[0],n=cart[s.name]||0;
-    return `<article class="card"><div class="pic">${pic(s)}</div><div class="in"><h3>${esc(p)}</h3>
+  const q = $('q').value.trim().toLowerCase();
+  const visibleItems = shop.items.filter(i =>
+    (group === 'All' || i.group === group) &&
+    (i.name + ' ' + i.group).toLowerCase().includes(q));
+  $('grid').innerHTML = visibleItems.map(s => {
+    const n = cart[s.name] || 0;
+    return `<article class="card"><div class="pic">${pic(s)}</div><div class="in"><h3>${esc(s.name)}</h3>
     ${s.about?`<p class="about">${esc(s.about)}</p>`:''}
-    ${os.length>1||s.option?`<div class="opts" role="group" aria-label="Size or color">${os.map(i=>`<button class="opt${i.stock<1?' out':''}" data-p="${esc(p)}" data-o="${esc(i.name)}" aria-pressed="${i===s}">${esc(i.option||'Standard')}</button>`).join('')}</div>`:''}
     ${s.stock>0&&s.stock<=3?`<span class="few">Only ${s.stock} left</span>`:''}
     <div class="buy"><span class="price">${peso(s.price)}</span>${s.stock<1?`<button class="btn" disabled>${s.coming?'Coming soon':'Out of stock'}</button>`:n?stepper(s,n):`<button class="btn" data-add="${esc(s.name)}" ${shop.open?'':'disabled'}>Add to cart</button>`}</div></div></article>`}).join('')
     ||`<p class="empty">${shop.items.length?'No products match your search.':'New finds are coming soon.'}</p>`;
@@ -196,9 +197,9 @@ const say=(id,m)=>{$(id).hidden=!m;$(id).textContent=m||''};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||sending||!shop)return;const d=b.dataset;
   if(d.mv){const g=b.parentNode.querySelector('.gal'),n=g.children.length,k=(Math.round(g.scrollLeft/g.clientWidth)+ +d.mv+n)%n;g.scrollTo({left:k*g.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
-  if(d.g){group=d.g;draw()}else if(d.o){pick[d.p]=d.o;draw()}else if(d.add)qty(d.add,1);else if(d.dec)qty(d.dec,-1);else if(d.rm)qty(d.rm,-9999);
+  if(d.g){group=d.g;draw()}else if(d.add)qty(d.add,1);else if(d.dec)qty(d.dec,-1);else if(d.rm)qty(d.rm,-9999);
   /* the list was redrawn: put keyboard focus back on the same control */
-  const k=['g','o','add','dec'].find(x=>d[x]);if(k)[...(b.closest('dialog')||{querySelectorAll:()=>document.querySelectorAll('main button')}).querySelectorAll('button')].find(x=>x.dataset[k]===d[k])?.focus({preventScroll:true});
+  const k=['g','add','dec'].find(x=>d[x]);if(k)[...(b.closest('dialog')||{querySelectorAll:()=>document.querySelectorAll('main button')}).querySelectorAll('button')].find(x=>x.dataset[k]===d[k])?.focus({preventScroll:true});
 });
 $('form').addEventListener('input',()=>say('err',''));
 $('q').addEventListener('input',()=>shop&&draw());$('f-area').addEventListener('change',drawCart);
