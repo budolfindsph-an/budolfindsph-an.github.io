@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Budol Finds PH</title>
-<meta name="description" content="Tumblers and other sulit finds. Pick your color, check out, and we ship nationwide.">
+<meta name="description" content="Tumblers and other sulit finds. Order online for delivery within Terraverde, or pick up.">
 <meta property="og:title" content="Budol Finds PH">
 <meta property="og:description" content="Na-budol ka na naman? Sulit naman, promise!">
 <meta property="og:image" content="https://budolfindsph-an.github.io/logo.png">
@@ -78,7 +78,7 @@ footer{background:var(--navy);color:#fff;padding:26px 0 96px}footer a{color:var(
 <div class="note" id="notice" hidden></div>
 <header class="hero"><div class="rings" aria-hidden="true"></div><div class="wrap"><div><h1>Budol<br>Finds PH</h1><p>Na-budol ka na naman?<br>Sulit naman, promise!</p></div>
 <svg class="mascot" viewBox="-245 -325 490 575" role="img" aria-label="Smiling shopping bag with hypnotized eyes" stroke-linecap="round" stroke-linejoin="round"><path d="M-95 -160 C-95 -335 95 -335 95 -160" fill="none" stroke="#1B2559" stroke-width="46"/><path d="M-95 -160 C-95 -335 95 -335 95 -160" fill="none" stroke="#FFF" stroke-width="20"/><path d="M-200 -170 H200 L225 205 Q227 235 197 235 H-197 Q-227 235 -225 205Z" fill="#F0433A" stroke="#1B2559" stroke-width="14"/><path d="M-193 -163 H193 L196 -118 H-196Z" fill="#C92E27"/><circle cx="-82" cy="-22" r="62" fill="#FFF" stroke="#1B2559" stroke-width="12"/><circle cx="82" cy="-22" r="62" fill="#FFF" stroke="#1B2559" stroke-width="12"/><path d="M-82 -22 a9 9 0 0 1 18 0 a18 18 0 0 1 -36 0 a27 27 0 0 1 54 0 a36 36 0 0 1 -72 0M82 -22 a9 9 0 0 1 18 0 a18 18 0 0 1 -36 0 a27 27 0 0 1 54 0 a36 36 0 0 1 -72 0" fill="none" stroke="#1B2559" stroke-width="10"/><path d="M-62 62 C-56 142 56 142 62 62Z" fill="#1B2559" stroke="#1B2559" stroke-width="12"/><path d="M-30 106 C-20 86 20 86 30 106 C16 120 -16 120 -30 106Z" fill="#FF8FA3"/></svg></div></header>
-<main class="wrap"><div class="bar"><div id="chips" style="display:contents"></div><input id="q" type="search" placeholder="Search products" aria-label="Search products"></div><div class="grid" id="grid"><p class="empty">Loading products…</p></div></main>
+<main class="wrap"><div class="bar"><div id="chips" style="display:contents"></div><input id="q" type="search" placeholder="Search products" aria-label="Search products"></div><p style="margin-bottom:14px;font-weight:600">We deliver within Terraverde. Pick-up is also available.</p><div class="grid" id="grid"><p class="empty">Loading products…</p></div></main>
 <footer><div class="wrap"><p><b>Budol Finds PH</b></p><p>Your name, number and address are used only to process and deliver your order.</p><p id="fmsg" hidden>Questions? <a id="flink" target="_blank" rel="noopener">Message us on Messenger</a></p></div></footer>
 <button id="cartbtn" hidden></button>
 <dialog id="cart" aria-labelledby="ct"><div class="top"><h2 id="ct">Your cart</h2><button class="x" id="close" aria-label="Close cart">×</button></div><div class="body" id="cartbody">
@@ -88,7 +88,7 @@ footer{background:var(--navy);color:#fff;padding:26px 0 96px}footer a{color:var(
 <div class="fld"><label for="f-name">Full name</label><input id="f-name" autocomplete="name" maxlength="80"></div>
 <div class="fld"><label for="f-mobile">Mobile number</label><input id="f-mobile" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="09XX XXX XXXX" maxlength="18"></div>
 <div class="fld"><label for="f-area">Delivery area</label><select id="f-area"></select><span class="hint" id="areahint"></span></div>
-<div class="fld" id="addrbox"><label for="f-addr">Full address</label><textarea id="f-addr" rows="3" maxlength="300" autocomplete="street-address" placeholder="House no., street, barangay, city, province"></textarea></div>
+<div class="fld" id="addrbox"><label for="f-addr">Address</label><textarea id="f-addr" rows="3" maxlength="300" autocomplete="street-address" placeholder="Block, lot and street in Terraverde"></textarea></div>
 <fieldset><legend>Mode of payment</legend><div id="pays" style="display:grid;gap:8px"></div></fieldset>
 <div class="fld"><label for="f-notes">Notes <span class="hint">(optional)</span></label><input id="f-notes" maxlength="300"></div>
 <input class="hp" id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -100,7 +100,7 @@ footer{background:var(--navy);color:#fff;padding:26px 0 96px}footer a{color:var(
 const API_URL='https://script.google.com/macros/s/AKfycbx5ccGyXDXqmdGauVNCRhwWlgDX7lAP5cUNJojrVix76FxElng7b4oczo3wmk0FZJ4b/exec';
 
 const SAMPLE={ok:true,open:true,notice:'Preview only. These are sample products and prices.',messenger:'',hours:'24',payments:['GCash','Maya','Bank transfer','Cash on pick-up'],
- areas:[['Metro Manila',150,30,'2 to 4 days'],['Luzon',180,40,'3 to 6 days'],['Visayas',200,40,'5 to 8 days'],['Mindanao',200,40,'5 to 10 days'],['Pick-up',0,0,'By schedule']].map(([name,fee,extra,time])=>({name,fee,extra,time})),
+ areas:[['Within Terraverde',0,0,'We will message you the schedule'],['Pick-up',0,0,'By schedule']].map(([name,fee,extra,time])=>({name,fee,extra,time})),
  items:[['Aquaflask 22oz','Blue','Tumblers',995,6],['Aquaflask 22oz','Black','Tumblers',995,7],['Aquaflask 22oz','Pink','Tumblers',995,2],['Aquaflask 32oz','Blue','Tumblers',1295,5],['Aquaflask 32oz','Green','Tumblers',1295,6],['Silicone boot','Black','Accessories',199,8],['Silicone boot','Pink','Accessories',199,0],['Straw set','','Accessories',149,11]]
   .map(([product,option,group,price,stock])=>({name:product+(option?' - '+option:''),product,option,group,price,stock,photo:'',about:'Sample description.'}))};
 const $=id=>document.getElementById(id);
@@ -164,7 +164,7 @@ function drawCart(){
   $('cartbtn').hidden=!c;$('cartbtn').textContent=`View cart (${c})  ${peso(t)}`;
   $('lines').innerHTML=ns.length?ns.map(n=>{const i=item(n);return `<div class="line"><b>${esc(n)}</b><span class="num">${peso(i.price*cart[n])}</span><span>${stepper(i,cart[n])}<button type="button" class="rm" data-rm="${esc(n)}">Remove</button></span></div>`}).join(''):'<p>Your cart is empty.</p>';
   $('form').hidden=!ns.length;$('addrbox').hidden=pick;
-  $('areahint').textContent=a?.time?(pick?'Pick-up: ':'Usual delivery time: ')+a.time:'';
+  $('areahint').textContent=a?.time?(pick?'Pick-up: ':'Delivery: ')+a.time:'';
   const was=document.querySelector('[name=pay]:checked')?.value,ps=shop.payments.filter(p=>p==='Cash on pick-up'?pick:p==='Cash on delivery'?!pick:true);
   $('pays').innerHTML=ps.map(p=>`<label class="pay"><input type="radio" name="pay" value="${esc(p)}" ${p===was?'checked':''}>${esc(p)}</label>`).join('')||'<p class="hint">No payment options are available right now. Please message us.</p>';
   $('sum').innerHTML=`<span>Items (${c})</span><span class="num">${peso(t)}</span><span>Shipping</span><span class="num">${a?(ship?peso(ship):'Free'):'Choose your area'}</span><span class="t">Total</span><span class="num t">${peso(t+ship)}</span>`;
@@ -189,7 +189,7 @@ $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(sending)return;
   const v=id=>$(id).value.trim(),{t,ship,a}=money(),pay=document.querySelector('[name=pay]:checked')?.value,mob=v('f-mobile').replace(/[^\d+]/g,'').replace(/^\+?63/,'0');
   const bad=v('f-name').length<2?['f-name','Please enter your full name.']:!/^09\d{9}$/.test(mob)?['f-mobile','Please enter an 11-digit mobile number that starts with 09.']:!a?['f-area','Please choose your delivery area.']
-    :a.name!=='Pick-up'&&v('f-addr').length<10?['f-addr','Please enter your full address.']:!pay?[null,'Please choose a mode of payment.']:null;
+    :a.name!=='Pick-up'&&v('f-addr').length<10?['f-addr','Please enter your block, lot and street.']:!pay?[null,'Please choose a mode of payment.']:null;
   say('err',bad?.[1]);if(bad){if(bad[0])$(bad[0]).focus();return}
   const o={name:v('f-name'),mobile:mob,address:a.name==='Pick-up'?'':v('f-addr'),area:a.name,payment:pay,notes:v('f-notes'),website:$('f-web').value,items:Object.keys(cart).map(n=>({name:n,qty:cart[n]})),total:t+ship};
   /* one reference per order, kept until the shop answers, so tapping twice never makes two orders */
@@ -209,8 +209,8 @@ $('form').addEventListener('submit',async e=>{
 function finish(r,o){
   const cash=/^Cash/.test(r.payment),msg=/^https:\/\//.test(shop.messenger),up=r.area==='Pick-up';
   const text=`Hi! This is my order ${r.orderNo}.\n${o.items.map(i=>`${i.qty} x ${i.name}`).join('\n')}\nTotal: ${peso(r.total)}\nPayment: ${r.payment}`;
-  const steps=cash?[up?'We will message you when your order is ready.':'We will message you when your order ships.',`Please prepare ${peso(r.total)}.`]
-    :[r.details?`Send ${peso(r.total)} to the ${r.payment} details above.`:`Message us to get our ${r.payment} details.`,`Send us a screenshot of your payment with your order number. Please pay within ${esc(r.hours)} hours.`,up?'We will tell you when it is ready for pick-up.':'We ship once your payment is confirmed.'];
+  const steps=cash?[up?'We will message you when your order is ready.':'We will message you when your order is on the way.',`Please prepare ${peso(r.total)}.`]
+    :[r.details?`Send ${peso(r.total)} to the ${r.payment} details above.`:`Message us to get our ${r.payment} details.`,`Send us a screenshot of your payment with your order number. Please pay within ${esc(r.hours)} hours.`,up?'We will tell you when it is ready for pick-up.':'We deliver once your payment is confirmed.'];
   $('ct').textContent='Order received';$('cartbody').hidden=true;$('done').hidden=false;
   $('done').innerHTML=`<div><h2 style="font-size:32px">Salamat, ${esc(o.name.split(' ')[0])}!</h2><p>${API_URL?'Your order is saved. Please keep your order number.':'This is a preview, so no order was saved.'}</p></div>
   <div class="sum"><span>Order number</span><span class="num">${esc(r.orderNo)}</span><span>Items</span><span class="num">${peso(r.items)}</span><span>Shipping</span><span class="num">${r.shipping?peso(r.shipping):'Free'}</span><span class="t">Total</span><span class="num t">${peso(r.total)}</span></div>
