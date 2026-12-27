@@ -101,7 +101,7 @@ footer{background:var(--navy);color:#fff;padding:26px 0 96px}footer a{color:var(
 const API_URL='https://script.google.com/macros/s/AKfycbx5ccGyXDXqmdGauVNCRhwWlgDX7lAP5cUNJojrVix76FxElng7b4oczo3wmk0FZJ4b/exec';
 
 /* QR codes shown after an order is placed */
-const QR={GCash:{GCash:'gcash-qr.png'},Maya:{Maya:'maya-qr.png'},'Bank transfer':{BDO:'bdo-qr.png',BPI:'bpi-qr.png',MariBank:'maribank-qr.png'}};
+const QR={GCash:{GCash:'gcash-qr.png'},Maya:{Maya:'maya-qr.png'},'Bank transfer':{BDO:'bdo-qr.png',BPI:'bpi-qr.png',Metrobank:'metrobank-qr.png',MariBank:'maribank-qr.png'}};
 function qrBox(set,on){
   const f=set[on],ks=Object.keys(set);
   return `<b>${ks.length>1?'Choose which bank to pay to':'Pay with '+esc(on)}</b>${ks.length>1?`<div class="opts" role="group" aria-label="Bank">${ks.map(k=>`<button type="button" class="opt" data-bank="${k}" aria-pressed="${k===on}">${k}</button>`).join('')}</div>`:''}<img src="${f}" alt="${esc(on)} payment QR code" width="300" height="300">${ks.length>1?`<span>${esc(on)}</span>`:''}<a class="btn ghost" href="${f}" download="Budol Finds ${esc(on)} QR.png">Save QR code</a>`;
