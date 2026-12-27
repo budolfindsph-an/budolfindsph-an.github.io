@@ -67,6 +67,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{margin-bottom:4
 .sum{display:grid;grid-template-columns:1fr auto;gap:4px;background:var(--sun);border-radius:14px;padding:14px 16px}.sum .t{font-size:22px;font-weight:800}
 .err{background:#FDE5E3;color:#97201A;border-radius:12px;padding:10px 14px;font-weight:600}
 .big{width:100%;min-height:54px;font-size:19px}.hp{position:absolute;left:-9999px}
+.qr{display:grid;justify-items:center;gap:10px;border:2.5px solid var(--navy);border-radius:14px;padding:16px;font-size:19px}.qr img{width:min(300px,100%);height:auto}.qr .btn{padding:8px 24px}
 .det{white-space:pre-wrap;border:2px dashed var(--navy);border-radius:14px;padding:14px 16px;font-weight:700;overflow-wrap:anywhere}
 ol{margin:0;padding-left:22px;display:grid;gap:6px}a.btn{text-decoration:none;display:grid;place-items:center}
 footer{background:var(--navy);color:#fff;padding:26px 0 96px}footer a{color:var(--yel)}
@@ -98,6 +99,9 @@ footer{background:var(--navy);color:#fff;padding:26px 0 96px}footer a{color:var(
 {
 /* Paste your web app link between the quotes. While it is empty, the page shows sample products and saves nothing. */
 const API_URL='https://script.google.com/macros/s/AKfycbx5ccGyXDXqmdGauVNCRhwWlgDX7lAP5cUNJojrVix76FxElng7b4oczo3wmk0FZJ4b/exec';
+
+/* QR codes shown after an order is placed */
+const QR={GCash:'gcash-qr.png',Maya:'maya-qr.png'};
 
 const SAMPLE={ok:true,open:true,notice:'Preview only. These are sample products and prices.',messenger:'',hours:'24',payments:['GCash','Maya','Bank transfer','Cash on pick-up'],
  areas:[['Within Terraverde',0,0,'We will message you the schedule'],['Pick-up',0,0,'By schedule']].map(([name,fee,extra,time])=>({name,fee,extra,time})),
@@ -210,15 +214,16 @@ function finish(r,o){
   const cash=/^Cash/.test(r.payment),msg=/^https:\/\//.test(shop.messenger),up=r.area==='Pick-up';
   const text=`Hi! This is my order ${r.orderNo}.\n${o.items.map(i=>`${i.qty} x ${i.name}`).join('\n')}\nTotal: ${peso(r.total)}\nPayment: ${r.payment}`;
   const steps=cash?[up?'We will message you when your order is ready.':'We will message you when your order is on the way.',`Please prepare ${peso(r.total)}.`]
-    :[r.details?`Send ${peso(r.total)} to the ${r.payment} details above.`:`Message us to get our ${r.payment} details.`,`Send us a screenshot of your payment with your order number. Please pay within ${esc(r.hours)} hours.`,up?'We will tell you when it is ready for pick-up.':'We deliver once your payment is confirmed.'];
+    :[QR[r.payment]?`Scan the QR code. On this phone, tap Save QR code, then upload it in your ${r.payment} or bank app.</li><li>Enter <b>${peso(r.total)}</b> as the amount. Transfer fees may apply.`:r.details?`Send ${peso(r.total)} to the ${r.payment} details above.`:`Message us to get our ${r.payment} details.`,`Send us a screenshot of your payment with your order number. Please pay within ${esc(r.hours)} hours.`,up?'We will tell you when it is ready for pick-up.':'We deliver once your payment is confirmed.'];
   $('ct').textContent='Order received';$('cartbody').hidden=true;$('done').hidden=false;
   $('done').innerHTML=`<div><h2 style="font-size:32px">Salamat, ${esc(o.name.split(' ')[0])}!</h2><p>${API_URL?'Your order is saved. Please keep your order number.':'This is a preview, so no order was saved.'}</p></div>
   <div class="sum"><span>Order number</span><span class="num">${esc(r.orderNo)}</span><span>Items</span><span class="num">${peso(r.items)}</span><span>Shipping</span><span class="num">${r.shipping?peso(r.shipping):'Free'}</span><span class="t">Total</span><span class="num t">${peso(r.total)}</span></div>
+  ${QR[r.payment]?`<div class="qr"><b>Pay with ${esc(r.payment)}</b><img src="${QR[r.payment]}" alt="${esc(r.payment)} payment QR code" width="300" height="300"><a class="btn ghost" href="${QR[r.payment]}" download="Budol Finds ${esc(r.payment)} QR.png">Save QR code</a></div>`:''}
   ${r.details?`<div class="det">${esc(r.payment+'\n'+r.details)}</div>`:''}${r.pickup?`<div class="det">${esc('Pick-up\n'+r.pickup)}</div>`:''}
   <ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
   ${msg?`<a class="btn big" target="_blank" rel="noopener" href="${esc(shop.messenger+(shop.messenger.includes('?')?'&':'?')+'text='+encodeURIComponent(text).slice(0,1700).replace(/%[^%]{0,1}$/,''))}">Message us on Messenger</a>`:''}
   <button class="btn ghost big" type="button" id="back">Keep shopping</button>`;
-  $('back').onclick=()=>$('cart').close();$('cart').scrollTop=0;$('done').focus();
+  $('back').onclick=()=>$('cart').close();$('done').focus({preventScroll:true});$('cart').scrollTop=0;
 }
 const start=()=>load().catch(()=>{if(!shop){$('grid').innerHTML='<p class="empty">The products could not load. <button class="btn" id="again">Try again</button></p>';$('again').onclick=()=>{$('grid').innerHTML='<p class="empty">Loading products…</p>';start()}}});
 start();
